@@ -1,0 +1,7 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  width: min(calc(100% - var(--space-6)), var(--layout-reading-max));
+  margin-inline: auto;
+  padding-block: var(--space-6);
+}

@@ -15,8 +15,8 @@ Ouvrir http://localhost:3000. Les pages publiques utilisent les lectures API cô
 lorsque `ESTM_BLOG_API_URL` est configurée. Une erreur ou une réponse vide n’est jamais
 remplacée par des données fictives. Les sujets de démonstration sont séparés sous `/demo`
 et `/demo/topics/{slug}` avec une mention visible. Le parcours de demande et de confirmation
-d’inscription est raccordé à l’API ; la connexion, les sessions et les publications restent
-à intégrer.
+d’inscription, la connexion, les sujets et les commentaires sont raccordés à l’API.
+L’envoi de médias reste à intégrer.
 
 ## Repères
 
@@ -52,4 +52,5 @@ le [contrat disponible](docs/api-integration.md) et la [spec de lecture publique
 
 Sur l’URL publiée, vérifier la liste API, un détail numérique, la page introuvable, les
 commentaires, les états d’erreur et le rendu mobile. La recette réelle de l’inscription
-reste à faire ; connexion/session et écritures ne sont pas encore raccordées.
+la connexion et les publications reste à faire. Les sessions sont gardées en mémoire :
+utiliser une seule instance du serveur.

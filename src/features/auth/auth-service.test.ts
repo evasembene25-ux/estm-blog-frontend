@@ -93,5 +93,7 @@ describe("auth-service", () => {
     expect(sanitizeReturnTo("//elsewhere.example/path")).toBe("/");
     expect(sanitizeReturnTo("/\\elsewhere.example/path")).toBe("/");
     expect(sanitizeReturnTo(["/topics/12"])).toBe("/");
+    expect(sanitizeReturnTo("/..//elsewhere.example")).toBe("/");
+    expect(sanitizeReturnTo("/%2e%2e//elsewhere.example")).toBe("/");
   });
 });

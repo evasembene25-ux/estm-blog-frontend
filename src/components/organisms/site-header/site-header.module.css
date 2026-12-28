@@ -48,15 +48,6 @@
   text-underline-offset: var(--space-1);
 }
 
-.member {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-left: auto;
-  color: var(--color-surface);
-}
-
 .skipLink {
   position: absolute;
   z-index: var(--layer-skip-link);

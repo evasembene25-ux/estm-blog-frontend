@@ -1,0 +1,15 @@
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  list-style: none;
+}
+
+.list li {
+  padding-top: var(--space-3);
+  border-top: var(--border-width-default) solid var(--color-border);
+}
+
+.meta {
+  color: var(--color-text-muted);
+}

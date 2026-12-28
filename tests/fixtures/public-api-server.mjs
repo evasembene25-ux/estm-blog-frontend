@@ -80,6 +80,13 @@ const server = createServer((request, response) => {
     response.writeHead(204);
     return response.end();
   }
+  if (request.method === "POST" && /^\/api\/v1\/topics(\/\d+\/comments)?$/.test(url.pathname)) {
+    if (request.headers.authorization !== "Bearer fixture-member-token") {
+      return send(response, 401, { error: { code: "unauthorized", message: "Fixture session absent." } });
+    }
+    request.resume();
+    return send(response, 201, { id: 4242 });
+  }
   if (request.method !== "GET") return send(response, 405, {});
   if (url.pathname === "/") return send(response, 200, { fixture: "e2e-only" });
   if (url.pathname === "/api/v1/categories") return send(response, 200, categories);

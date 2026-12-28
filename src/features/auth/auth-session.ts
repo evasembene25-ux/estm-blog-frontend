@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import type { MemberProfile } from "@/domain/auth";
 import { me } from "./auth-service";
 
@@ -67,7 +68,8 @@ export function isSecureRequest(request: Request): boolean {
   }
 }
 
-export async function currentMember(): Promise<MemberProfile | null> {
+// cache() : un seul appel à /me par page, même si plusieurs zones demandent le membre.
+export const currentMember = cache(async (): Promise<MemberProfile | null> => {
   const session = await readCurrentMemberSession();
   if (!session) return null;
 
@@ -77,4 +79,4 @@ export async function currentMember(): Promise<MemberProfile | null> {
     return null;
   }
   return result.member;
-}
+});

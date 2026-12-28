@@ -1,14 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SiteHeader } from "./site-header";
+import { AccountMenu } from "@/components/molecules/account-menu/account-menu";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
 }));
 
 describe("SiteHeader", () => {
-  it("propose la connexion quand aucun membre n’est chargé", async () => {
-    render(await SiteHeader({ member: null }));
+  it("propose la connexion quand aucun membre n’est chargé", () => {
+    render(<SiteHeader account={<AccountMenu member={null} />} />);
 
     const brandLink = screen.getByRole("link", { name: /blog officiel de l’estm.*accueil/i });
     expect(brandLink).toHaveAttribute("href", "/");
@@ -26,15 +27,15 @@ describe("SiteHeader", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("affiche le nom du membre et son action de déconnexion", async () => {
-    render(await SiteHeader({
-      member: {
+  it("affiche le nom du membre et son action de déconnexion", () => {
+    render(<SiteHeader account={(
+      <AccountMenu member={{
         id: 8,
         email: "private@example.test",
         display_name: "Membre fixture",
         role: "member",
-      },
-    }));
+      }} />
+    )} />);
 
     expect(screen.getByText("Membre fixture")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();

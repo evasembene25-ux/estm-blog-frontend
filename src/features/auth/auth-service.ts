@@ -211,7 +211,8 @@ export function sanitizeReturnTo(value: unknown): string {
 
   try {
     const parsed = new URL(value, "https://estm.invalid");
-    if (parsed.origin !== "https://estm.invalid") return "/";
+    // "/..//site" devient "//site" après normalisation : le navigateur quitterait le blog.
+    if (parsed.origin !== "https://estm.invalid" || parsed.pathname.startsWith("//")) return "/";
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return "/";

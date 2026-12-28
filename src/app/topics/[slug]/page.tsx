@@ -1,12 +1,20 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { CategoryLabel } from "@/components/molecules/category-label/category-label";
+import { Discussion } from "@/components/organisms/discussion/discussion";
+import { currentMember } from "@/features/auth/auth-session";
 import { demoTopicRepository } from "@/features/topics/demo-topic-repository";
 import type { Comment } from "@/domain/blog";
 import { publicTopicRepository } from "@/features/topics/topic-repository";
 import styles from "./topic.module.css";
 
 export const instant = false;
+
+async function MemberDiscussion({ topicId, comments }: { topicId: number; comments: Comment[] }) {
+  const member = await currentMember();
+  return <Discussion canWrite={member !== null} comments={comments} topicId={topicId} />;
+}
 
 type TopicPageProps = {
   params: Promise<{ slug: string }>;
@@ -64,17 +72,10 @@ export default async function TopicPage({ params }: TopicPageProps) {
             <p>Les commentaires sont momentanément indisponibles.</p>
             <Link href={`/topics/${id}`}>Réessayer</Link>
           </div>
-        ) : comments.length === 0 ? (
-          <p>Aucun commentaire pour le moment.</p>
         ) : (
-          <ul className={styles.commentList}>
-            {comments.map((comment) => (
-              <li key={comment.id}>
-                <p>{comment.body}</p>
-                <p className={styles.meta}>Par {comment.author.displayName}</p>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<p>Chargement de la discussion…</p>}>
+            <MemberDiscussion comments={comments} topicId={id} />
+          </Suspense>
         )}
       </section>
     </main>

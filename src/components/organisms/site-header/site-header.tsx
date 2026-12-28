@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { MemberProfile } from "@/domain/auth";
-import { LogoutButton } from "@/components/atoms/logout-button/logout-button";
+import type { ReactNode } from "react";
 import styles from "./site-header.module.css";
 
-export async function SiteHeader({ member }: { member: MemberProfile | null }) {
+export function SiteHeader({ account }: { account: ReactNode }) {
   return (
     <header className={styles.header}>
       <a className={styles.skipLink} href="#main-content">
@@ -27,14 +26,7 @@ export async function SiteHeader({ member }: { member: MemberProfile | null }) {
         <div className={styles.navigationInner}>
           <Link href="/#contenu">Publications</Link>
           <Link href="/#categories">Catégories</Link>
-          {member ? (
-            <span className={styles.member}>
-              <span>Connecté en tant que <strong>{member.display_name}</strong></span>
-              <LogoutButton />
-            </span>
-          ) : (
-            <Link href="/connexion">Se connecter</Link>
-          )}
+          {account}
         </div>
       </nav>
     </header>

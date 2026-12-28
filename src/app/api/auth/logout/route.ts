@@ -1,3 +1,4 @@
+import { hasSameOrigin } from "@/features/auth/same-origin";
 import { logout } from "@/features/auth/auth-service";
 import {
   clearMemberSessionCookie,
@@ -15,30 +16,6 @@ function json(body: object, status: number, cookie: string) {
       "set-cookie": cookie,
     },
   });
-}
-
-function hasSameOrigin(request: Request): boolean {
-  try {
-    const origin = request.headers.get("origin");
-    if (!origin) return false;
-
-    const requestUrl = new URL(request.url);
-    const suppliedOrigin = new URL(origin);
-    if (
-      origin !== suppliedOrigin.origin
-      || !["http:", "https:"].includes(suppliedOrigin.protocol)
-    ) {
-      return false;
-    }
-    if (suppliedOrigin.origin === requestUrl.origin) return true;
-
-    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-    const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim()
-      ?? requestUrl.protocol.slice(0, -1);
-    return Boolean(host && suppliedOrigin.origin === `${protocol}://${host}`);
-  } catch {
-    return false;
-  }
 }
 
 export async function POST(request: Request) {
