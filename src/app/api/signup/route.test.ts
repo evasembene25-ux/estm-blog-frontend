@@ -50,7 +50,7 @@ describe("POST /api/signup", () => {
       email: "student@example.test",
       code: "123456",
       display_name: "Membre",
-      password: "passphrase",
+      password: "passphrase-de-test",
       role: "super_admin",
     })));
     const request = await POST(signupRequest(JSON.stringify({
@@ -67,7 +67,7 @@ describe("POST /api/signup", () => {
       email: "student@example.test",
       code: "123456",
       display_name: "Membre",
-      password: "passphrase",
+      password: "passphrase-de-test",
     });
     expect(requestBody).toEqual({ email: "student@example.test" });
     expect(JSON.stringify([confirmBody, requestBody])).not.toContain("role");

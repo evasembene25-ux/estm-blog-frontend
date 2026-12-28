@@ -24,10 +24,6 @@ describe("parseSignupAction", () => {
       ...confirmationAction,
       role: "super_admin",
     })).toEqual(confirmationAction);
-    expect(parseSignupAction({ ...confirmationAction, password: " " })).toEqual({
-      ...confirmationAction,
-      password: " ",
-    });
   });
 
   it.each([
@@ -38,6 +34,9 @@ describe("parseSignupAction", () => {
     [{ ...confirmationAction, display_name: " " }],
     [{ ...confirmationAction, display_name: "n".repeat(121) }],
     [{ ...confirmationAction, password: "" }],
+    [{ ...confirmationAction, password: "a".repeat(11) }],
+    [{ ...confirmationAction, display_name: "Membre de l’ESTM", password: "membre de l’estm" }],
+    [{ ...confirmationAction, password: "STUDENT@example.test" }],
     [{ ...confirmationAction, password: "p".repeat(1025) }],
   ])("rejette les données invalides selon le contrat", (payload) => {
     expect(parseSignupAction(payload)).toBeUndefined();

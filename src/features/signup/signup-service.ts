@@ -24,8 +24,11 @@ function boundedText(value: unknown, maximum: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= maximum;
 }
 
-function validPassword(value: unknown): value is string {
-  return typeof value === "string" && value.length >= 1 && value.length <= 1024;
+// Consigne du projet : 12 caractères minimum, différent du nom et de l’adresse.
+function validPassword(value: unknown, forbidden: string[]): value is string {
+  if (typeof value !== "string" || value.length < 12 || value.length > 1024) return false;
+  const normalized = value.trim().toLowerCase();
+  return forbidden.every((item) => item.trim().toLowerCase() !== normalized);
 }
 
 export function parseSignupAction(value: unknown): SignupAction | undefined {
@@ -40,7 +43,7 @@ export function parseSignupAction(value: unknown): SignupAction | undefined {
     value.step !== "confirm"
     || !boundedText(value.code, 128)
     || !boundedText(value.display_name, 120)
-    || !validPassword(value.password)
+    || !validPassword(value.password, [value.display_name, email])
   ) {
     return undefined;
   }

@@ -187,11 +187,15 @@ export function SignupForm() {
           </div>
           <div className={styles.field}>
             <label htmlFor="signup-password">Mot de passe</label>
+            <p id="signup-password-hint">
+              12 caractères minimum, différent de votre nom et de votre adresse électronique.
+            </p>
             <input
+              aria-describedby="signup-password-hint"
               autoComplete="new-password"
               id="signup-password"
               maxLength={1024}
-              minLength={1}
+              minLength={12}
               name="password"
               required
               type="password"

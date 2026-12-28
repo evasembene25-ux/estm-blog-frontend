@@ -67,11 +67,11 @@ d’administration.
 4. `GET /api/v1/auth/me` fournit l’identité courante. `POST /api/v1/auth/logout` termine
    la session auprès de l’API ; invalider aussi la session locale du site.
 
+Règle du site : mot de passe de 12 caractères minimum, différent du nom et de l’adresse.
+
 Le schéma OpenAPI 0.5.1 n’impose qu’une longueur minimale de 1 au mot de passe de
 confirmation ; il ne déclare pas la règle de 12 caractères décrite par l’ancienne
-documentation locale. Ne pas traiter cette ancienne règle comme un contrat API. Toute
-politique produit supplémentaire doit être décidée et alignée avec le service avant
-d’être validée côté interface.
+documentation locale. Le site l’applique néanmoins, à l’écran et côté serveur.
 
 Conserver le jeton du membre côté serveur et utiliser un cookie de session `HttpOnly`,
 `Secure` en HTTPS, avec un réglage `SameSite` adapté. Protéger les mutations contre les
