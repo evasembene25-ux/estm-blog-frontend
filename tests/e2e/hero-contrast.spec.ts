@@ -271,11 +271,15 @@ test("les anneaux clavier de deux CTA gardent 3:1 sur la photo et le panneau", a
     await suppressNextDevTools(page);
 
     for (const [tabCount, name, href] of [
-      [6, "Découvrir les sujets", "/#contenu"],
+      [20, "Découvrir les sujets", "/#contenu"],
       [1, "Rejoindre la communauté", "/inscription"],
     ] as const) {
-      for (let tab = 0; tab < tabCount; tab += 1) await page.keyboard.press("Tab");
       const action = page.getByRole("link", { name });
+      // tabCount est un maximum : on s’arrête dès que l’action reçoit le focus.
+      for (let tab = 0; tab < tabCount; tab += 1) {
+        await page.keyboard.press("Tab");
+        if (await action.evaluate((element) => element === document.activeElement)) break;
+      }
       await expect(action).toBeFocused();
       await expect(action).toHaveAttribute("href", href);
       await expect(action).toHaveCSS("outline-style", "solid");

@@ -4,7 +4,7 @@ import { categories } from "@/data/demo-content";
 import { CategoryList } from "./category-list";
 
 describe("CategoryList", () => {
-  it("présente les huit catégories comme une liste informative, sans navigation", () => {
+  it("présente les huit catégories comme une liste sans liens en mode démonstration", () => {
     render(<CategoryList categories={categories} />);
 
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
@@ -16,7 +16,7 @@ describe("CategoryList", () => {
     for (const category of categories) {
       const label = within(section).getByText(category.name);
       expect(label).toBeInTheDocument();
-      expect(label.parentElement?.querySelector("[aria-hidden='true']")).toHaveStyle({
+      expect(label.querySelector("[aria-hidden='true']")).toHaveStyle({
         "--category-color": category.color,
       });
     }

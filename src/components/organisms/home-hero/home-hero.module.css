@@ -1,6 +1,8 @@
 .hero {
   display: flex;
   align-items: center;
+  overflow: hidden;
+  border-bottom: var(--space-2) solid var(--color-brand-accent);
   min-height: var(--size-hero-min-height);
   background-color: var(--color-brand-primary);
   background-image: url("/images/estm-campus-hero.png");
@@ -17,7 +19,7 @@
 
 .content h1 {
   max-width: var(--layout-hero-copy-max);
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-hero);
   line-height: var(--line-height-display);
 }
 
@@ -36,6 +38,7 @@
 .actions a {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: var(--size-control-min-height);
   padding: var(--space-2) var(--space-4);
   border: var(--border-width-strong) solid var(--color-surface);
@@ -50,8 +53,12 @@
 }
 
 .secondaryAction {
-  background: transparent;
+  background: var(--color-action);
   color: var(--color-surface);
+}
+
+.highlight {
+  color: var(--color-accent-on-dark);
 }
 
 .actions a:hover {
@@ -90,10 +97,10 @@
   .content::before {
     position: absolute;
     z-index: var(--layer-hero-backdrop);
-    inset-block: var(--space-4);
-    inset-inline-start: 0;
-    width: calc(var(--layout-hero-copy-max) + var(--space-8));
-    border-radius: var(--radius-surface);
+    inset-block: 0;
+    inset-inline-start: calc(50% - 50vw);
+    width: calc(50vw - 50% + var(--layout-hero-copy-max) + var(--layout-sidebar-max));
+    mask-image: linear-gradient(to right, black 72%, transparent);
     background: color-mix(in srgb, var(--color-brand-primary) 92%, transparent);
     content: "";
     pointer-events: none;

@@ -162,6 +162,7 @@ export function SignupForm() {
             Adresse concernée : <strong>{email}</strong>. La réponse précédente ne confirme
             pas qu’un courriel a été envoyé.
           </p>
+          <input autoComplete="username" hidden readOnly type="email" value={email} />
           <div className={styles.field}>
             <label htmlFor="signup-code">Code de confirmation</label>
             <input

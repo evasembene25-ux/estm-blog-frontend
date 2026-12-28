@@ -21,10 +21,10 @@ describe("SiteHeader", () => {
     const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
     expect(within(navigation).getByRole("link", { name: "Publications" })).toHaveAttribute("href", "/#contenu");
     expect(within(navigation).getByRole("link", { name: "Catégories" })).toHaveAttribute("href", "/#categories");
-    expect(within(navigation).getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion");
-    expect(within(navigation).getAllByRole("link")).toHaveLength(3);
-    expect(screen.queryByRole("search")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion");
+    expect(within(navigation).getAllByRole("link")).toHaveLength(5);
+    expect(screen.getByRole("search")).toHaveAttribute("action", "/");
+    expect(screen.getByRole("link", { name: "S’inscrire" })).toHaveAttribute("href", "/inscription");
   });
 
   it("affiche le nom du membre et son action de déconnexion", () => {

@@ -18,6 +18,31 @@
   padding: var(--space-8) 0;
 }
 
+.aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.invite {
+  padding: var(--space-5);
+  border-radius: var(--radius-large);
+  background: var(--color-brand-primary);
+  color: var(--color-surface);
+}
+
+.invite a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-min-height);
+  margin-top: var(--space-3);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-strong);
+}
+
 @media (max-width: 46rem) {
   .main {
     grid-template-columns: 1fr;

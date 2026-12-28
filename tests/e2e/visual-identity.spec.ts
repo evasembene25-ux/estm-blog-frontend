@@ -120,9 +120,8 @@ test("les vues de consultation partagent leur identité et des ancres réelles",
     const navigation = page.getByRole("navigation", { name: "Navigation principale" });
     await expect(navigation.getByRole("link", { name: "Publications" })).toHaveAttribute("href", "/#contenu");
     await expect(navigation.getByRole("link", { name: "Catégories" })).toHaveAttribute("href", "/#categories");
-    await expect(page.getByRole("contentinfo")).toHaveText("Blog officiel de l’ESTM");
-    await expect(page.getByRole("search")).toHaveCount(0);
-    await expect(page.locator("header button, main button, footer button")).toHaveCount(0);
+    await expect(page.getByRole("contentinfo")).toContainText("Blog officiel de l’ESTM");
+    await expect(page.getByRole("search")).toHaveCount(1);
   }
 
   await page.goto("/");
@@ -136,7 +135,7 @@ test("les vues de consultation partagent leur identité et des ancres réelles",
   await expect(page.locator("#contenu")).toBeVisible();
 });
 
-test("l’index garde l’ordre de lecture et les catégories informatives", async ({ page }) => {
+test("l’index garde l’ordre de lecture et les catégories filtrantes", async ({ page }) => {
   await page.goto("/");
   const headings = await page.locator("h1, h2").allTextContents();
   expect(headings.map((heading) => heading.trim())).toEqual([
@@ -147,7 +146,7 @@ test("l’index garde l’ordre de lecture et les catégories informatives", asy
   await expect(page.getByRole("article")).toHaveCount(20);
   const categoryRegion = page.getByRole("region", { name: "Catégories" });
   await expect(categoryRegion.getByRole("listitem")).toHaveCount(8);
-  await expect(categoryRegion.getByRole("link")).toHaveCount(0);
+  await expect(categoryRegion.getByRole("link")).toHaveCount(8);
 });
 
 test("les vues se redistribuent sans débordement horizontal aux largeurs cibles", async ({ page }) => {
@@ -215,7 +214,11 @@ test("le lien d’évitement et les liens gardent un parcours clavier visible su
     const links = page.locator("a[href]");
     const count = await links.count();
     for (let index = 0; index < count; index += 1) {
-      await page.keyboard.press("Tab");
+      // Les champs de recherche et boutons s’intercalent entre les liens.
+      for (let tab = 0; tab < 4; tab += 1) {
+        await page.keyboard.press("Tab");
+        if (await links.nth(index).evaluate((element) => element === document.activeElement)) break;
+      }
       await expect(links.nth(index), `link ${index} focus order on ${path}`).toBeFocused();
       await expect(links.nth(index)).toHaveCSS("outline-style", "solid");
     }
@@ -332,11 +335,12 @@ test("les contrastes du texte, des catégories et du focus sont vérifiés sur l
 
     await page.goto(route);
     await suppressNextDevTools(page);
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
     const navigationLink = page.getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Publications" });
+    for (let tab = 0; tab < 15; tab += 1) {
+      await page.keyboard.press("Tab");
+      if (await navigationLink.evaluate((element) => element === document.activeElement)) break;
+    }
     await expect(navigationLink).toBeFocused();
     const navigationFocusContrast = await expectVisibleFocusContrast(
       page,

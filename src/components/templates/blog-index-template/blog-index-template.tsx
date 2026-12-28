@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Category, Topic } from "@/domain/blog";
 import { HomeHero } from "@/components/organisms/home-hero/home-hero";
 import { CategoryList } from "@/components/organisms/category-list/category-list";
@@ -13,6 +14,8 @@ type BlogIndexTemplateProps = {
   hasPrevious?: boolean;
   offset?: number;
   demo?: boolean;
+  filterTitle?: string;
+  activeCategoryId?: string;
 };
 
 export function BlogIndexTemplate({
@@ -24,6 +27,8 @@ export function BlogIndexTemplate({
   hasPrevious = false,
   offset = 0,
   demo = false,
+  filterTitle,
+  activeCategoryId,
 }: BlogIndexTemplateProps) {
   return (
     <>
@@ -33,6 +38,7 @@ export function BlogIndexTemplate({
         <main className={styles.main} id="main-content" tabIndex={-1}>
           <TopicList
             demo={demo}
+            filterTitle={filterTitle}
             hasError={topicError}
             hasNext={hasNext}
             hasPrevious={hasPrevious}
@@ -41,7 +47,14 @@ export function BlogIndexTemplate({
             tabIndex={-1}
             topics={topics}
           />
-          <CategoryList categories={categories} hasError={categoryError} />
+          <div className={styles.aside}>
+            <CategoryList activeId={activeCategoryId} categories={categories} filterable={!demo} hasError={categoryError} />
+            <div className={styles.invite}>
+              <p><strong>Une question, une idée, un projet ?</strong></p>
+              <p>Partagez-le avec la communauté ESTM.</p>
+              <Link href="/sujets/nouveau">Lancer une discussion</Link>
+            </div>
+          </div>
         </main>
       </div>
     </>

@@ -112,14 +112,19 @@ test("un slug inconnu et un ID numérique invalide restent introuvables", async 
   await expect(page.getByRole("heading", { level: 1, name: /introuvable/i })).toBeVisible();
 });
 
-test("présente les huit catégories API comme une liste informative", async ({ page }) => {
+test("présente les huit catégories API et permet de filtrer", async ({ page }) => {
   await page.goto("/");
   const categories = page.getByRole("region", { name: "Catégories" });
 
   await expect(page.getByRole("navigation", { name: "Catégories" })).toHaveCount(0);
   await expect(categories.getByRole("listitem")).toHaveCount(8);
-  await expect(categories.getByRole("link")).toHaveCount(0);
-  await expect(categories.getByText("Actualités ESTM")).toBeVisible();
+  await expect(categories.getByRole("link")).toHaveCount(8);
+  await categories.getByRole("link", { name: "Actualités ESTM" }).click();
+  await expect(page).toHaveURL(/categorie=1/);
+  await expect(page.getByRole("heading", { level: 2, name: "Actualités ESTM" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Rechercher un sujet" }).fill("sujet 7");
+  await page.getByRole("button", { name: "Lancer la recherche" }).click();
+  await expect(page.getByRole("article")).toHaveCount(1);
 });
 
 test("la liste et le détail API ne débordent pas à 375 pixels", async ({ page }) => {

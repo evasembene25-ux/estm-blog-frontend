@@ -101,6 +101,7 @@ function adaptComment(value: unknown): Comment {
 export type TopicRepository = {
   listCategories(): Promise<Category[]>;
   listTopics(offset: number): Promise<TopicPage>;
+  listRecent(): Promise<Topic[]>;
   findById(id: number): Promise<Topic | undefined>;
   listComments(topicId: number): Promise<Comment[]>;
 };
@@ -172,6 +173,13 @@ export function createPublicTopicRepository(
         hasNext: received.length > TOPICS_PER_PAGE,
         hasPrevious: offset > 0,
       };
+    },
+    async listRecent() {
+      const payload = await getJson("/topics", new URLSearchParams({ offset: "0", limit: "100" }));
+      if (!isRecord(payload) || !Array.isArray(payload.items)) {
+        throw new PublicApiError("La réponse du service public est invalide.");
+      }
+      return payload.items.map(adaptTopic);
     },
     async findById(id) {
       if (!Number.isSafeInteger(id) || id < 1) return undefined;

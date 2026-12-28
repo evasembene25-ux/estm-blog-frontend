@@ -12,6 +12,8 @@
 }
 
 .headingRow h2 {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width-strong) solid var(--color-brand-accent);
   color: var(--color-brand-primary);
 }
 

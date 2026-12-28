@@ -8,10 +8,10 @@
 .control button {
   min-height: var(--size-control-min-height);
   padding: var(--space-2) var(--space-3);
-  border: var(--border-width-strong) solid var(--color-surface);
+  border: var(--border-width-strong) solid var(--color-brand-primary);
   border-radius: var(--radius-surface);
   background: transparent;
-  color: var(--color-surface);
+  color: var(--color-brand-primary);
   cursor: pointer;
   font: inherit;
   font-weight: var(--font-weight-strong);

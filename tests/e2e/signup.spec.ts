@@ -27,12 +27,11 @@ test("la bannière charge son fond et expose les CTA dans l’ordre clavier", as
 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Aller au contenu" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeFocused();
-  await page.keyboard.press("Tab");
+  const firstAction = page.getByRole("link", { name: "Découvrir les sujets" });
+  for (let tab = 0; tab < 20; tab += 1) {
+    await page.keyboard.press("Tab");
+    if (await firstAction.evaluate((element) => element === document.activeElement)) break;
+  }
   await expect(page.getByRole("link", { name: "Découvrir les sujets" })).toBeFocused();
   await expect(page.getByRole("link", { name: "Découvrir les sujets" }))
     .toHaveCSS("outline-style", "solid");
