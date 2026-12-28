@@ -52,5 +52,5 @@ le [contrat disponible](docs/api-integration.md) et la [spec de lecture publique
 
 Sur l’URL publiée, vérifier la liste API, un détail numérique, la page introuvable, les
 commentaires, les états d’erreur et le rendu mobile. La recette réelle de l’inscription
-la connexion et les publications reste à faire. Les sessions sont gardées en mémoire :
-utiliser une seule instance du serveur.
+la connexion et les publications reste à faire. En production, définir `SESSION_SECRET` (32 caractères aléatoires au
+minimum) : il chiffre le cookie de session.

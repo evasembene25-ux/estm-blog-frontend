@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
-import { createMemberSession, invalidateMemberSession } from "@/features/auth/auth-session";
+import { createMemberSession } from "@/features/auth/auth-session";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -37,7 +37,6 @@ describe("GET /api/auth/me", () => {
   it("invalide le cookie local si le service central répond 401", async () => {
     vi.stubEnv("ESTM_BLOG_API_URL", "https://api.example.test");
     const cookieValue = createMemberSession("synthetic-token", false).split(";")[0];
-    const sessionId = cookieValue.split("=")[1];
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json({ error: { code: "expired", message: "private detail" } }, { status: 401 }),
     );
@@ -50,12 +49,5 @@ describe("GET /api/auth/me", () => {
     expect(response.status).toBe(401);
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(readSessionById(cookieValue)).toBe(false);
-    invalidateMemberSession(sessionId);
   });
 });
-
-function readSessionById(cookie: string): boolean {
-  const sessionId = cookie.split("=")[1];
-  return globalThis.__estmMemberSessions?.has(sessionId) ?? false;
-}

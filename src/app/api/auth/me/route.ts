@@ -1,7 +1,6 @@
 import { me } from "@/features/auth/auth-service";
 import {
   clearMemberSessionCookie,
-  invalidateMemberSession,
   isSecureRequest,
   readMemberSession,
 } from "@/features/auth/auth-session";
@@ -28,7 +27,6 @@ export async function GET(request: Request) {
   const result = await me(session.accessToken);
   if (!result.ok) {
     if (result.status === 401) {
-      invalidateMemberSession(session.id);
       return json(
         { message: "La session a expiré. Connectez-vous à nouveau." },
         401,

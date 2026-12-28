@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
-import { createMemberSession, readMemberSession } from "@/features/auth/auth-session";
+import { createMemberSession } from "@/features/auth/auth-session";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -66,8 +66,5 @@ describe("POST /api/auth/logout", () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toContain("absente ou invalide");
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
-    expect(readMemberSession(new Request("https://site.example.test/api/auth/me", {
-      headers: { cookie },
-    }))).toBeUndefined();
   });
 });

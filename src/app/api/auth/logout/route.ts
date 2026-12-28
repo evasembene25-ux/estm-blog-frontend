@@ -2,7 +2,6 @@ import { hasSameOrigin } from "@/features/auth/same-origin";
 import { logout } from "@/features/auth/auth-service";
 import {
   clearMemberSessionCookie,
-  invalidateMemberSession,
   isSecureRequest,
   readMemberSession,
 } from "@/features/auth/auth-session";
@@ -35,7 +34,6 @@ export async function POST(request: Request) {
     return json({ message: "Votre session sur ce site est fermée." }, 200, clearMemberSessionCookie(secure));
   }
 
-  invalidateMemberSession(session.id);
   const result = await logout(session.accessToken);
   if (result.ok) {
     return json({ message: "Votre session est fermée sur ce site et auprès du service." }, 200, clearMemberSessionCookie(secure));

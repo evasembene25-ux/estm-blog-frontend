@@ -1,6 +1,6 @@
 import { hasSameOrigin } from "@/features/auth/same-origin";
 import { login, parseLoginRequest } from "@/features/auth/auth-service";
-import { createMemberSession, isSecureRequest } from "@/features/auth/auth-session";
+import { createMemberSession, isSecureRequest, isSessionConfigured } from "@/features/auth/auth-session";
 
 function json(body: object, status: number, cookie?: string) {
   const headers = new Headers({
@@ -30,6 +30,10 @@ export async function POST(request: Request) {
   const credentials = parseLoginRequest(body);
   if (!credentials) {
     return json({ message: "Vérifiez l’adresse électronique et le mot de passe." }, 422);
+  }
+
+  if (!isSessionConfigured()) {
+    return json({ message: "La connexion n’est pas configurée sur ce serveur." }, 503);
   }
 
   const result = await login(credentials);

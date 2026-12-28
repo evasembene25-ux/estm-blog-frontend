@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import type { MemberProfile } from "@/domain/auth";
@@ -6,52 +6,59 @@ import { me } from "./auth-service";
 
 const cookieName = "estm_member_session";
 
-type MemberSession = { accessToken: string };
-
+// Le jeton voyage chiffré (AES-256-GCM) dans un cookie HttpOnly : aucune mémoire serveur
+// n’est nécessaire, donc la session fonctionne sur plusieurs instances (Vercel).
+// En local sans secret : une clé temporaire, partagée entre les routes et les pages.
 declare global {
-  var __estmMemberSessions: Map<string, MemberSession> | undefined;
+  var __estmLocalSessionKey: Buffer | undefined;
 }
 
-function sessionStore(): Map<string, MemberSession> {
-  globalThis.__estmMemberSessions ??= new Map<string, MemberSession>();
-  return globalThis.__estmMemberSessions;
+function sessionKey(): Buffer | undefined {
+  const secret = process.env.SESSION_SECRET;
+  if (secret && secret.length >= 32) return createHash("sha256").update(secret).digest();
+  if (process.env.NODE_ENV === "production") return undefined;
+  globalThis.__estmLocalSessionKey ??= randomBytes(32);
+  return globalThis.__estmLocalSessionKey;
 }
 
-function validSessionId(value: string | undefined): value is string {
-  return typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
+export function isSessionConfigured(): boolean {
+  return sessionKey() !== undefined;
+}
+
+function open(value: string | undefined): string | undefined {
+  const key = sessionKey();
+  if (!key || !value) return undefined;
+  try {
+    const data = Buffer.from(value, "base64url");
+    const decipher = createDecipheriv("aes-256-gcm", key, data.subarray(0, 12), { authTagLength: 16 });
+    decipher.setAuthTag(data.subarray(12, 28));
+    return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString("utf8");
+  } catch {
+    return undefined;
+  }
 }
 
 export function createMemberSession(accessToken: string, secure: boolean): string {
-  const sessionId = randomUUID();
-  sessionStore().set(sessionId, { accessToken });
-  return `${cookieName}=${sessionId}; HttpOnly; SameSite=Lax; Path=/${secure ? "; Secure" : ""}`;
+  const key = sessionKey();
+  if (!key) throw new Error("SESSION_SECRET manquant.");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(accessToken, "utf8"), cipher.final()]);
+  const value = Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
+  return `${cookieName}=${value}; HttpOnly; SameSite=Lax; Path=/${secure ? "; Secure" : ""}`;
 }
 
-export function readMemberSession(request: Request): { id: string; accessToken: string } | undefined {
-  const cookieHeader = request.headers.get("cookie");
-  if (!cookieHeader) return undefined;
-
-  const rawValue = cookieHeader.split(";").map((part) => part.trim())
+export function readMemberSession(request: Request): { accessToken: string } | undefined {
+  const value = request.headers.get("cookie")?.split(";").map((part) => part.trim())
     .find((part) => part.startsWith(`${cookieName}=`))
     ?.slice(cookieName.length + 1);
-  if (!validSessionId(rawValue)) return undefined;
-
-  const session = sessionStore().get(rawValue);
-  return session ? { id: rawValue, accessToken: session.accessToken } : undefined;
+  const accessToken = open(value);
+  return accessToken ? { accessToken } : undefined;
 }
 
-export async function readCurrentMemberSession():
-  Promise<{ id: string; accessToken: string } | undefined> {
-  const cookieStore = await cookies();
-  const id = cookieStore.get(cookieName)?.value;
-  if (!validSessionId(id)) return undefined;
-
-  const session = sessionStore().get(id);
-  return session ? { id, accessToken: session.accessToken } : undefined;
-}
-
-export function invalidateMemberSession(id: string): void {
-  sessionStore().delete(id);
+export async function readCurrentMemberSession(): Promise<{ accessToken: string } | undefined> {
+  const accessToken = open((await cookies()).get(cookieName)?.value);
+  return accessToken ? { accessToken } : undefined;
 }
 
 export function clearMemberSessionCookie(secure: boolean): string {
@@ -72,11 +79,6 @@ export function isSecureRequest(request: Request): boolean {
 export const currentMember = cache(async (): Promise<MemberProfile | null> => {
   const session = await readCurrentMemberSession();
   if (!session) return null;
-
   const result = await me(session.accessToken);
-  if (!result.ok) {
-    if (result.status === 401) invalidateMemberSession(session.id);
-    return null;
-  }
-  return result.member;
+  return result.ok ? result.member : null;
 });

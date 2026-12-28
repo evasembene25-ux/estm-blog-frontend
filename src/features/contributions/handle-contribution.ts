@@ -1,6 +1,5 @@
 import {
   clearMemberSessionCookie,
-  invalidateMemberSession,
   isSecureRequest,
   readMemberSession,
 } from "@/features/auth/auth-session";
@@ -37,7 +36,6 @@ export async function handleContribution<T>(
   const result = await send(input, session.accessToken);
   if (result.ok) return json({ id: result.id }, 201);
   if (result.status === 401) {
-    invalidateMemberSession(session.id);
     return json({ message: result.message }, 401, clearMemberSessionCookie(isSecureRequest(request)));
   }
   return json({ message: result.message, uncertain: result.uncertain ?? false }, result.status);

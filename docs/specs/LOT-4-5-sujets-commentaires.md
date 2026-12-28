@@ -19,5 +19,4 @@ Un visiteur est invité à se connecter. Exclus : médias, modération, modifica
 4. Origine vérifiée ; `401` ferme la session du site.
 
 ## Limites
-Sessions gardées en mémoire du serveur : un redémarrage déconnecte les membres et
-l’hébergement doit utiliser une seule instance. Aucun essai sur la vraie API.
+La session est un cookie chiffré ; la production exige `SESSION_SECRET`. Aucun essai sur la vraie API.
