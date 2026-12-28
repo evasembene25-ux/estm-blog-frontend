@@ -36,6 +36,50 @@ function send(response, status, value) {
 
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1:3999");
+  if (url.pathname === "/api/v1/auth/login" && request.method === "POST") {
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk) => { body += chunk; });
+    request.on("end", () => {
+      let credentials;
+      try {
+        credentials = JSON.parse(body);
+      } catch {
+        return send(response, 422, { detail: [] });
+      }
+      if (
+        credentials.email !== "member@example.test"
+        || credentials.password !== "synthetic-member-password"
+      ) {
+        return send(response, 401, {
+          error: { code: "invalid_credentials", message: "Fixture credentials rejected." },
+        });
+      }
+      return send(response, 200, {
+        access_token: "fixture-member-token",
+        expires_in: 60,
+      });
+    });
+    return;
+  }
+  if (url.pathname === "/api/v1/auth/me" && request.method === "GET") {
+    if (request.headers.authorization !== "Bearer fixture-member-token") {
+      return send(response, 401, { error: { code: "unauthorized", message: "Fixture session absent." } });
+    }
+    return send(response, 200, {
+      id: 501,
+      email: "member@example.test",
+      display_name: "Membre fixture E2E",
+      role: "member",
+    });
+  }
+  if (url.pathname === "/api/v1/auth/logout" && request.method === "POST") {
+    if (request.headers.authorization !== "Bearer fixture-member-token") {
+      return send(response, 401, { error: { code: "unauthorized", message: "Fixture session absent." } });
+    }
+    response.writeHead(204);
+    return response.end();
+  }
   if (request.method !== "GET") return send(response, 405, {});
   if (url.pathname === "/") return send(response, 200, { fixture: "e2e-only" });
   if (url.pathname === "/api/v1/categories") return send(response, 200, categories);

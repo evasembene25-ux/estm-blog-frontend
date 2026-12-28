@@ -31,6 +31,8 @@ test("la bannière charge son fond et expose les CTA dans l’ordre clavier", as
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Se connecter" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Découvrir les sujets" })).toBeFocused();
   await expect(page.getByRole("link", { name: "Découvrir les sujets" }))
     .toHaveCSS("outline-style", "solid");

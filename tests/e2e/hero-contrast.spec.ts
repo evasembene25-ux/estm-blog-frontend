@@ -271,7 +271,7 @@ test("les anneaux clavier de deux CTA gardent 3:1 sur la photo et le panneau", a
     await suppressNextDevTools(page);
 
     for (const [tabCount, name, href] of [
-      [5, "Découvrir les sujets", "/#contenu"],
+      [6, "Découvrir les sujets", "/#contenu"],
       [1, "Rejoindre la communauté", "/inscription"],
     ] as const) {
       for (let tab = 0; tab < tabCount; tab += 1) await page.keyboard.press("Tab");
