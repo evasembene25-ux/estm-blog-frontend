@@ -1,11 +1,13 @@
 :root {
   /* Couleurs sémantiques neutres. Les couleurs de catégories restent des données métier. */
-  --color-canvas: #f7f7f5;
+  --color-canvas: #f3f6fa;
   --color-surface: #ffffff;
   --color-text: #191919;
   --color-text-muted: #5c5c5c;
   --color-border: #d9d9d4;
   --color-border-strong: #9b9b95;
+  --color-brand-primary: #174b87;
+  --color-brand-accent: #079b57;
 
   /* Typographie */
   --font-family-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -45,12 +47,18 @@
 
   /* Contraintes partagées */
   --size-category-dot: 0.75rem;
+  --size-control-min-height: 2.75rem;
+  --size-hero-min-height: 24rem;
+  --size-hero-min-height-compact: 30rem;
+  --layout-hero-copy-max: 24rem;
   --layout-content-max: 68rem;
   --layout-reading-max: 46rem;
   --layout-message-max: 40rem;
   --layout-copy-max: 48rem;
   --layout-sidebar-min: 13rem;
   --layout-sidebar-max: 16rem;
+  --size-brand-row-min-height: 4.5rem;
   --skip-link-hidden-offset: -5rem;
+  --layer-hero-backdrop: -1;
   --layer-skip-link: 10;
 }

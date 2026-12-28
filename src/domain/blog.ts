@@ -1,6 +1,6 @@
 export type Category = {
   id: string;
-  slug: string;
+  slug?: string;
   name: string;
   color: string;
 };
@@ -12,14 +12,14 @@ export type PublicUser = {
 
 export type Topic = {
   id: string;
-  slug: string;
+  slug?: string;
   title: string;
-  excerpt: string;
+  excerpt?: string;
   body: string;
   author: PublicUser;
   category: Category;
-  publishedAt: string;
-  commentCount: number;
+  publishedAt?: string;
+  commentCount?: number;
 };
 
 export type Comment = {
@@ -28,7 +28,14 @@ export type Comment = {
   author: PublicUser;
   body: string;
   parentId: string | null;
-  publishedAt: string;
+  publishedAt?: string;
+};
+
+export type TopicPage = {
+  items: Topic[];
+  offset: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
 };
 
 export type ApiError = {

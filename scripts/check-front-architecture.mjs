@@ -9,7 +9,7 @@ const requiredFiles = [
   "src/components/atoms/category-dot/category-dot.tsx",
   "src/components/molecules/category-label/category-label.tsx",
   "src/components/molecules/topic-card/topic-card.tsx",
-  "src/components/organisms/category-navigation/category-navigation.tsx",
+  "src/components/organisms/category-list/category-list.tsx",
   "src/components/organisms/topic-list/topic-list.tsx",
   "src/components/templates/blog-index-template/blog-index-template.tsx",
   "src/app/page.tsx",

@@ -11,7 +11,12 @@ npm ci
 npm run dev
 ```
 
-Ouvrir http://localhost:3000. La version initiale affiche quatre sujets fictifs et huit catégories. La liste, le détail et la page introuvable fonctionnent sans compte ni clé. Les sessions, l’inscription, la publication et les données distantes restent à intégrer.
+Ouvrir http://localhost:3000. Les pages publiques utilisent les lectures API côté serveur
+lorsque `ESTM_BLOG_API_URL` est configurée. Une erreur ou une réponse vide n’est jamais
+remplacée par des données fictives. Les sujets de démonstration sont séparés sous `/demo`
+et `/demo/topics/{slug}` avec une mention visible. Le parcours de demande et de confirmation
+d’inscription est raccordé à l’API ; la connexion, les sessions et les publications restent
+à intégrer.
 
 ## Repères
 
@@ -38,6 +43,13 @@ npm run build
 
 Choisir un hébergeur compatible avec le serveur Next.js. Configurer le dépôt, la branche, le domaine HTTPS et les variables propres à cette application. Utiliser `npm ci`, puis `npm run build` et `npm start` ou le préréglage Next.js de la plateforme. Conserver la version précédente pour un retour arrière.
 
-La démo fonctionne sans configuration. Pour les données distantes, copier uniquement les noms utiles de `.env.example` vers `.env.local` en développement et utiliser le gestionnaire de secrets de l’hébergeur en production. Voir le [contrat disponible](docs/api-integration.md). Renseigner une URL seule ne change pas la source des données.
+La démo `/demo` fonctionne sans configuration. Pour activer les lectures distantes et
+l’inscription, configurer `ESTM_BLOG_API_URL` côté serveur : copier uniquement le nom de
+variable nécessaire de `.env.example` vers `.env.local` en développement et utiliser le
+gestionnaire de secrets de l’hébergeur en production. Une absence de configuration ou une
+erreur API affiche un état distinct, jamais les sujets de démonstration comme repli. Voir
+le [contrat disponible](docs/api-integration.md) et la [spec de lecture publique](docs/specs/LOT-2-lecture-publique-api.md).
 
-Sur l’URL publiée, vérifier la liste, un lien direct, la page introuvable et le rendu mobile. Une fois les comptes raccordés, vérifier aussi l’inscription, la connexion, l’identité des publications et la déconnexion.
+Sur l’URL publiée, vérifier la liste API, un détail numérique, la page introuvable, les
+commentaires, les états d’erreur et le rendu mobile. La recette réelle de l’inscription
+reste à faire ; connexion/session et écritures ne sont pas encore raccordées.

@@ -17,4 +17,25 @@ describe("TopicList", () => {
     expect(screen.getByText(/aucun sujet/i)).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
   });
+
+  it("affiche une erreur distincte sans substituer les données fictives", () => {
+    render(<TopicList hasError topics={[]} />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/ne remplacent pas la réponse/i);
+    expect(screen.getByRole("link", { name: /démonstration séparée/i })).toHaveAttribute("href", "/demo");
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  });
+
+  it("rend la pagination avec les offsets attendus et sans total", () => {
+    const { rerender } = render(
+      <TopicList hasNext offset={20} hasPrevious topics={demoTopics.slice(0, 1)} />,
+    );
+
+    expect(screen.getByRole("link", { name: "Page précédente" })).toHaveAttribute("href", "/?offset=0");
+    expect(screen.getByRole("link", { name: "Page suivante" })).toHaveAttribute("href", "/?offset=40");
+    expect(screen.queryByText(/\d+ sujets? sur/i)).not.toBeInTheDocument();
+
+    rerender(<TopicList hasPrevious offset={20} topics={[]} />);
+    expect(screen.queryByRole("link", { name: "Page suivante" })).not.toBeInTheDocument();
+  });
 });

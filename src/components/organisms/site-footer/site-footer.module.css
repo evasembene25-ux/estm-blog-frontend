@@ -1,0 +1,19 @@
+.footer {
+  margin-top: auto;
+  border-top: var(--border-width-default) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.inner {
+  width: min(calc(100% - var(--space-6)), var(--layout-content-max));
+  margin-inline: auto;
+  padding-block: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 22rem) {
+  .inner {
+    width: min(calc(100% - var(--space-4)), var(--layout-content-max));
+  }
+}

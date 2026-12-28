@@ -40,11 +40,24 @@ async function exists(value) {
 const files = await walk();
 const texts = new Map();
 const contents = new Map();
+const textExtensions = new Set([
+  ".cjs", ".css", ".cts", ".html", ".js", ".json", ".md", ".mjs", ".mts",
+  ".scss", ".svg", ".toml", ".ts", ".tsx", ".txt", ".xml", ".yaml", ".yml",
+]);
 for (const absolute of files) {
-  const buffer = await readFile(absolute);
   const relative = posix(path.relative(root, absolute));
-  contents.set(relative, buffer.toString("utf8"));
-  if (!buffer.includes(0)) texts.set(relative, buffer.toString("utf8"));
+  const name = path.basename(relative);
+  if (
+    name === ".env"
+    || (name.startsWith(".env.") && name !== ".env.example")
+    || (!textExtensions.has(path.extname(relative).toLowerCase()) && relative !== ".env.example")
+  ) continue;
+
+  const buffer = await readFile(absolute);
+  if (buffer.includes(0)) continue;
+  const text = buffer.toString("utf8");
+  contents.set(relative, text);
+  texts.set(relative, text);
 }
 for (const file of required) if (!texts.has(file)) errors.push(`Fichier requis absent : ${file}`);
 
@@ -182,22 +195,36 @@ for (const name of forbiddenNames) {
 const secretPatterns = [
   /\bAKIA[0-9A-Z]{16}\b/g, /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g,
   /\bsk-[A-Za-z0-9_-]{20,}\b/g, /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
-  /(?:api[_-]?key|secret|token|password)\s*[:=]\s*["']?[A-Za-z0-9_./+=-]{12,}/gi,
 ];
-const matchesSecret = (text) => secretPatterns.some((pattern) => { pattern.lastIndex = 0; return pattern.test(text); });
+const secretAssignmentPattern = /\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*(?:"([A-Za-z0-9_./+=-]{12,})"|'([A-Za-z0-9_./+=-]{12,})'|([A-Za-z0-9_+=/-]{12,})(?![\w.]))/gi;
+const matchesSecret = (text, file = "") => {
+  if (secretPatterns.some((pattern) => { pattern.lastIndex = 0; return pattern.test(text); })) return true;
+  if (file.startsWith("tests/") || /\.test\.[^.]+$/i.test(file)) return false;
+  secretAssignmentPattern.lastIndex = 0;
+  return secretAssignmentPattern.test(text);
+};
 const positiveSecrets = [
   ["AK", "IA", "1234567890ABCDEF"].join(""), ["gh", "p_", "A".repeat(24)].join(""),
   ["sk", "-", "A".repeat(24)].join(""), ["-----BEGIN ", "PRIVATE KEY-----"].join(""),
-  ["api", "_key=", "A".repeat(16)].join(""),
+  ["api", "_key=\"", "aB3dE5fG7hJ9kL2m", "\""].join(""),
 ];
-const negativeSecrets = ["ESTM_BLOG_API_KEY=", "token=short", "sketch-value", "example credential"];
+const negativeSecrets = [
+  "ESTM_BLOG_API_KEY=", "token=short", "password: action.password",
+  "sketch-value", "example credential",
+];
 if (positiveSecrets.some((value) => !matchesSecret(value))) errors.push("Le contrôle des secrets manque un cas synthétique positif.");
 if (negativeSecrets.some((value) => matchesSecret(value))) errors.push("Le contrôle des secrets produit un faux positif synthétique.");
+if (matchesSecret(
+  ["password: ", '"', "synthetic-test-password", '"'].join(""),
+  "tests/e2e/signup.spec.ts",
+)) {
+  errors.push("Le contrôle des secrets doit ignorer les identifiants synthétiques des tests.");
+}
 for (const [file, text] of contents) {
   const normalized = stripMarks(text);
   if (boundary(stripMarks(personalName)).test(normalized)) errors.push(`Nom personnel interdit : ${file}`);
   for (const name of forbiddenNames) if (boundary(name).test(normalized)) errors.push(`Nom agentique interdit : ${file}`);
-  if (matchesSecret(text)) errors.push(`Secret candidat détecté : ${file}`);
+  if (matchesSecret(text, file)) errors.push(`Secret candidat détecté : ${file}`);
 }
 if ([...contents.keys()].some((file) => file.startsWith(".github/prompts/") && file.endsWith(".prompt.md"))) errors.push("Les prompt files ne sont pas autorisés.");
 errors.push(...(await checkFrontArchitecture(root)).map((error) => `Architecture/tokens : ${error}`));

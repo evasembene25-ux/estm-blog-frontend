@@ -1,0 +1,88 @@
+.formCard {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width-default) solid var(--color-border);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-surface);
+}
+
+.formCard form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field label {
+  font-weight: var(--font-weight-strong);
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--size-control-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-default) solid var(--color-border-strong);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field input[aria-invalid="true"] {
+  border: var(--border-width-strong) solid var(--color-brand-primary);
+}
+
+.formCard button {
+  width: auto;
+  min-height: var(--size-control-min-height);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-strong) solid var(--color-brand-primary);
+  border-radius: var(--radius-surface);
+  background: var(--color-brand-primary);
+  color: var(--color-surface);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+}
+
+.formCard button:disabled {
+  cursor: wait;
+}
+
+.formCard .backButton {
+  background: var(--color-surface);
+  color: var(--color-brand-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.error {
+  padding: var(--space-3);
+  border-inline-start: var(--border-width-strong) solid var(--color-brand-primary);
+  background: var(--color-canvas);
+}
+
+@media (max-width: 30rem) {
+  .formCard {
+    padding: var(--space-4);
+  }
+
+  .actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .formCard button {
+    width: 100%;
+  }
+}

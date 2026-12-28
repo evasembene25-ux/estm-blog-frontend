@@ -6,8 +6,7 @@ html {
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -28,13 +27,18 @@ body {
 }
 
 a {
-  color: inherit;
+  color: var(--color-brand-primary);
 }
 
 p { line-height: var(--line-height-body); }
 
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: var(--focus-ring-width) solid currentColor;
+  outline-offset: var(--focus-ring-offset);
+}
+
+main:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-brand-primary);
   outline-offset: var(--focus-ring-offset);
 }
 

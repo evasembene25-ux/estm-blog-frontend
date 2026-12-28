@@ -1,0 +1,106 @@
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-hero-min-height);
+  background-color: var(--color-brand-primary);
+  background-image: url("/images/estm-campus-hero.png");
+  background-position: center;
+  background-size: cover;
+  color: var(--color-surface);
+}
+
+.content {
+  width: min(calc(100% - var(--space-6)), var(--layout-content-max));
+  margin-inline: auto;
+  padding-block: var(--space-8);
+}
+
+.content h1 {
+  max-width: var(--layout-hero-copy-max);
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+}
+
+.content > p {
+  max-width: var(--layout-copy-max);
+  margin-top: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-min-height);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-strong) solid var(--color-surface);
+  border-radius: var(--radius-surface);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+.primaryAction {
+  background: var(--color-surface);
+  color: var(--color-brand-primary);
+}
+
+.secondaryAction {
+  background: transparent;
+  color: var(--color-surface);
+}
+
+.actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.actions a:focus-visible {
+  outline-color: var(--color-surface);
+  box-shadow: 0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width) + var(--border-width-strong)) var(--color-text);
+}
+
+@media (max-width: 46rem) {
+  .hero {
+    min-height: var(--size-hero-min-height-compact);
+    background-position: left center;
+  }
+
+  .content {
+    width: min(calc(100% - var(--space-4)), var(--layout-content-max));
+  }
+
+  .actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 46rem) {
+  .content {
+    position: relative;
+    isolation: isolate;
+    padding-inline: var(--space-4);
+  }
+
+  .content::before {
+    position: absolute;
+    z-index: var(--layer-hero-backdrop);
+    inset-block: var(--space-4);
+    inset-inline-start: 0;
+    width: calc(var(--layout-hero-copy-max) + var(--space-8));
+    border-radius: var(--radius-surface);
+    background: color-mix(in srgb, var(--color-brand-primary) 92%, transparent);
+    content: "";
+    pointer-events: none;
+  }
+
+  .content > p {
+    max-width: var(--layout-hero-copy-max);
+  }
+
+}
